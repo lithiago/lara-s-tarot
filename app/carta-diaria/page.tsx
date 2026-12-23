@@ -5,7 +5,7 @@ import { Header } from "@/components/Header";
 import { siteConfig } from "@/config/site";
 
 export const metadata: Metadata = {
-  title: `Carta Diária | ${siteConfig.brandName}`,
+  title: "Carta Diária",
   description: `Escolha uma carta do leque e receba a mensagem simbólica do seu dia em ${siteConfig.brandName}.`,
 };
 

@@ -5,7 +5,7 @@ import { ServiceShowcase } from "@/components/ServiceShowcase";
 import { siteConfig } from "@/config/site";
 
 export const metadata: Metadata = {
-  title: `Leituras de Tarot & Baralho Cigano | ${siteConfig.brandName}`,
+  title: "Leituras de Tarot & Baralho Cigano",
   description: `Conheça as leituras individuais de Tarot e Baralho Cigano com ${siteConfig.tarologistName} e combine sua tiragem pelo WhatsApp.`,
 };
 

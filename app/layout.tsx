@@ -17,8 +17,11 @@ const plusJakarta = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
-  title: `Arcano Anual ${siteConfig.campaignYear} | ${siteConfig.brandName}`,
-  description: `Descubra gratuitamente seu Arcano Anual de ${siteConfig.campaignYear} no baralho clássico Rider-Waite-Smith e conheça as leituras de ${siteConfig.tarologistName}.`,
+  title: {
+    default: `${siteConfig.brandName} | Tarot & Baralho Cigano`,
+    template: `%s | ${siteConfig.brandName}`,
+  },
+  description: `${siteConfig.tagline}. Descubra sua Carta Diária, calcule seus Arcanos (Anual, Pessoal e de Casal) e conheça as leituras de Tarot e Baralho Cigano com ${siteConfig.tarologistName}.`,
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
