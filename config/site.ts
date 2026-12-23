@@ -14,7 +14,7 @@ export const siteConfig = {
   instagramUrl: "https://instagram.com/slaratarot_",
   /** Apenas números com DDI + DDD (ex.: 5511999999999). */
   whatsappNumber: "5575981582135",
-  domainLabel: "tarot.seudominio.com.br",
+  domainLabel: "https://laratarot.vercel.app/",
 
   /** Textos da abertura e da vitrine. */
   tagline: "Um espaço de escuta, simbolismo clássico e leituras feitas com calma",

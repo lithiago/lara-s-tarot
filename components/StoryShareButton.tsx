@@ -2,13 +2,16 @@
 
 import { useState } from "react";
 import type { Arcano } from "@/data/arcanos";
-import type { ArcanoMode } from "@/lib/arcano";
-import { shareOrDownloadStoryCard } from "@/lib/story-card";
+import {
+  shareOrDownloadStoryCard,
+  type StoryCardMode,
+} from "@/lib/story-card";
 
 interface StoryShareButtonProps {
   arcano: Arcano;
-  mode: ArcanoMode;
+  mode: StoryCardMode;
   year?: number;
+  dateLabel?: string;
   visitorName?: string;
   partnerName?: string;
   summaryOverride?: string;
@@ -18,6 +21,7 @@ export function StoryShareButton({
   arcano,
   mode,
   year,
+  dateLabel,
   visitorName,
   partnerName,
   summaryOverride,
@@ -34,6 +38,7 @@ export function StoryShareButton({
         arcano,
         mode,
         year,
+        dateLabel,
         visitorName,
         partnerName,
         summaryOverride,

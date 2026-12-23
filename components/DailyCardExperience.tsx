@@ -13,6 +13,7 @@ import {
   type StoredDailyCard,
 } from "@/lib/daily-card";
 import { RwsCardFrame } from "@/components/RwsCardFrame";
+import { StoryShareButton } from "@/components/StoryShareButton";
 
 /** Inclinação e elevação suave em arco para o leque de 7 cartas no desktop. */
 const FAN_TRANSFORMS = [
@@ -238,14 +239,19 @@ export function DailyCardExperience() {
                 </p>
 
                 <div className="flex flex-col items-center gap-4 pt-3 sm:flex-row sm:flex-wrap md:justify-start">
+                  <StoryShareButton
+                    arcano={revealedArcano}
+                    mode="diaria"
+                    dateLabel={todayLabel}
+                    summaryOverride={revealedDaily.dailyMessage}
+                  />
+
                   <Link
                     href="/leituras"
-                    className="inline-flex items-center justify-center gap-2 rounded-full bg-brand-primary px-7 py-3 text-xs font-semibold tracking-[0.14em] text-surface-card uppercase transition-colors hover:bg-brand-primary/90"
+                    className="text-xs font-semibold tracking-[0.14em] text-brand-primary uppercase underline decoration-brand-muted/70 underline-offset-4 transition-colors hover:decoration-brand-primary"
                   >
-                    <span aria-hidden="true">✦</span>
-                    <span>Conhecer Leituras Individuais</span>
+                    Conhecer Leituras Individuais →
                   </Link>
-
                 </div>
               </div>
             </div>

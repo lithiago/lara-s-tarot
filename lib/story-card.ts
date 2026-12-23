@@ -2,10 +2,13 @@ import { siteConfig } from "@/config/site";
 import type { Arcano } from "@/data/arcanos";
 import type { ArcanoMode } from "@/lib/arcano";
 
+export type StoryCardMode = ArcanoMode | "diaria";
+
 export interface StoryCardOptions {
   arcano: Arcano;
-  mode?: ArcanoMode;
+  mode?: StoryCardMode;
   year?: number;
+  dateLabel?: string;
   visitorName?: string;
   partnerName?: string;
   summaryOverride?: string;
@@ -82,6 +85,7 @@ export async function generateStoryCardBlob({
   arcano,
   mode = "anual",
   year = siteConfig.campaignYear,
+  dateLabel,
   visitorName,
   partnerName,
   summaryOverride,
@@ -129,18 +133,22 @@ export async function generateStoryCardBlob({
   drawRoundedRect(ctx, 48, 48, width - 96, height - 96, 36);
   ctx.stroke();
 
-  // Topo: selo do modo e assinatura opcional
+  // Topo: selo do modo e assinatura/data opcional
   const headerBadge =
-    mode === "pessoal"
-      ? "✦  MEU ARCANO PESSOAL  ✦"
-      : mode === "casal"
-        ? "✦  NOSSO ARCANO DE CASAL  ✦"
-        : `✦  MEU ARCANO ANUAL  •  ${year}  ✦`;
+    mode === "diaria"
+      ? "✦  MINHA CARTA DIÁRIA  ✦"
+      : mode === "pessoal"
+        ? "✦  MEU ARCANO PESSOAL  ✦"
+        : mode === "casal"
+          ? "✦  NOSSO ARCANO DE CASAL  ✦"
+          : `✦  MEU ARCANO ANUAL  •  ${year}  ✦`;
 
   const cleanName1 = visitorName?.trim() ?? "";
   const cleanName2 = partnerName?.trim() ?? "";
   let subtitleText = "";
-  if (mode === "casal") {
+  if (mode === "diaria") {
+    subtitleText = dateLabel?.trim() ?? "";
+  } else if (mode === "casal") {
     if (cleanName1 && cleanName2) {
       subtitleText = `${cleanName1} & ${cleanName2}`;
     } else if (cleanName1 || cleanName2) {
@@ -225,15 +233,18 @@ export async function generateStoryCardBlob({
   // Frase-resumo curta
   const summaryText = summaryOverride ?? arcano.storySummary;
   ctx.fillStyle = "#2b1633";
-  ctx.font = '400 32px "Plus Jakarta Sans", system-ui, sans-serif';
+  ctx.font =
+    mode === "diaria"
+      ? '400 29px "Plus Jakarta Sans", system-ui, sans-serif'
+      : '400 32px "Plus Jakarta Sans", system-ui, sans-serif';
   drawWrappedText(
     ctx,
     `“${summaryText}”`,
     width / 2,
-    titleBaseY + 196,
+    titleBaseY + 190,
     840,
-    46,
-    3
+    42,
+    mode === "diaria" ? 4 : 3
   );
 
   // Rodapé com marca da taróloga
@@ -279,20 +290,24 @@ export async function shareOrDownloadStoryCard(
   const mode = options.mode ?? "anual";
   const year = options.year ?? siteConfig.campaignYear;
   const modeSlug =
-    mode === "pessoal"
-      ? "arcano-pessoal"
-      : mode === "casal"
-        ? "arcano-casal"
-        : `arcano-anual-${year}`;
+    mode === "diaria"
+      ? "carta-diaria"
+      : mode === "pessoal"
+        ? "arcano-pessoal"
+        : mode === "casal"
+          ? "arcano-casal"
+          : `arcano-anual-${year}`;
   const filename = `${modeSlug}-${safeSlug}.png`;
   const file = new File([blob], filename, { type: "image/png" });
 
   const shareTitle =
-    mode === "pessoal"
-      ? `Meu Arcano Pessoal: ${options.arcano.name}`
-      : mode === "casal"
-        ? `Nosso Arcano de Casal: ${options.arcano.name}`
-        : `Meu Arcano Anual de ${year}: ${options.arcano.name}`;
+    mode === "diaria"
+      ? `Minha Carta Diária: ${options.arcano.name}`
+      : mode === "pessoal"
+        ? `Meu Arcano Pessoal: ${options.arcano.name}`
+        : mode === "casal"
+          ? `Nosso Arcano de Casal: ${options.arcano.name}`
+          : `Meu Arcano Anual de ${year}: ${options.arcano.name}`;
 
   if (
     typeof navigator !== "undefined" &&
