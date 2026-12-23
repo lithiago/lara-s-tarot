@@ -7,7 +7,6 @@ import { getArcanoById, type Arcano } from "@/data/arcanos";
 import { getCoupleArcanoContent } from "@/data/arcano-casal";
 import { getPersonalArcanoContent } from "@/data/arcano-pessoal";
 import type { ArcanoMode } from "@/lib/arcano";
-import { automationHooks } from "@/lib/automation-hooks";
 import {
   ArcanoCalculator,
   type CalculatorSubmitPayload,
@@ -129,12 +128,6 @@ export function TarotExperience() {
 
       setRevealed(nextState);
       setIsDrawing(false);
-
-      automationHooks.onArcanoCalculated({
-        arcano: nextState.arcano,
-        year: nextState.year ?? siteConfig.campaignYear,
-        visitorName: nextState.visitorName,
-      });
 
       requestAnimationFrame(() => {
         document

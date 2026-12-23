@@ -10,11 +10,7 @@ import {
   TAROT_SERVICES,
   type OracleCategory,
 } from "@/data/services";
-import type { ArcanoEventContext } from "@/lib/automation-hooks";
-import {
-  resolveServiceHref,
-  trackServiceSelection,
-} from "@/lib/service-actions";
+import { buildServiceWhatsAppUrl } from "@/lib/service-actions";
 
 type FilterOption = "all" | OracleCategory;
 
@@ -25,11 +21,7 @@ const FILTERS: { value: FilterOption; label: string }[] = [
   { value: "baralho-cigano", label: ORACLE_LABELS["baralho-cigano"] },
 ];
 
-interface ServiceShowcaseProps {
-  arcanoContext?: ArcanoEventContext;
-}
-
-export function ServiceShowcase({ arcanoContext }: ServiceShowcaseProps) {
+export function ServiceShowcase() {
   const [selectedOracle, setSelectedOracle] = useState<FilterOption>("all");
 
   const visibleServices =
@@ -72,13 +64,6 @@ export function ServiceShowcase({ arcanoContext }: ServiceShowcaseProps) {
             Baralho Cigano ou pela união dos dois baralhos, os detalhes e
             formatos combinamos diretamente no WhatsApp.”
           </blockquote>
-
-          {arcanoContext ? (
-            <p className="mt-5 font-display text-base italic text-brand-primary">
-              Ao escolher uma leitura abaixo, sua conversa já começa levando o
-              seu Arcano de {arcanoContext.year} ({arcanoContext.arcano.name}).
-            </p>
-          ) : null}
 
           {/* Filtro por baralho com contagem discreta */}
           <div
@@ -141,7 +126,7 @@ export function ServiceShowcase({ arcanoContext }: ServiceShowcaseProps) {
 
               <div className="mt-6 grid grid-cols-1 gap-5 md:grid-cols-2">
                 {services.map((service) => {
-                  const href = resolveServiceHref(service, arcanoContext);
+                  const href = buildServiceWhatsAppUrl(service);
                   return (
                     <article
                       key={service.id}
@@ -188,9 +173,6 @@ export function ServiceShowcase({ arcanoContext }: ServiceShowcaseProps) {
                           href={href}
                           target="_blank"
                           rel="noopener noreferrer"
-                          onClick={() =>
-                            trackServiceSelection(service, arcanoContext)
-                          }
                           className="inline-flex items-center gap-1.5 text-xs font-semibold tracking-[0.12em] text-brand-primary uppercase underline decoration-brand-muted/70 underline-offset-4 transition-colors hover:decoration-brand-primary"
                         >
                           <span>{service.ctaLabel ?? "Conversar"}</span>

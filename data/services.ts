@@ -3,7 +3,7 @@ export type OracleCategory = "tarot" | "baralho-cigano" | "both";
 export const ORACLE_LABELS: Record<OracleCategory, string> = {
   tarot: "Tarot",
   "baralho-cigano": "Baralho Cigano",
-  both: "Tarot + Baralho Cigano",
+  both: "Tarot ou Baralho Cigano",
 };
 
 export type ServiceTheme = "amor" | "prosperidade" | "ciclos" | "decisoes";
@@ -41,25 +41,6 @@ export const SERVICE_THEME_ORDER: readonly ServiceTheme[] = [
   "decisoes",
 ];
 
-export type ServiceAction =
-  | {
-      type: "whatsapp";
-      /** Template opcional com placeholders {arcano}, {year}, {service}. */
-      messageTemplate?: string;
-    }
-  | {
-      type: "external_booking";
-      url: string;
-    }
-  | {
-      type: "checkout";
-      url: string;
-    }
-  | {
-      type: "webhook_form";
-      endpoint: string;
-    };
-
 export interface TarotService {
   id: string;
   oracle: OracleCategory;
@@ -70,7 +51,8 @@ export interface TarotService {
   priceLabel?: string;
   featured?: boolean;
   ctaLabel?: string;
-  action: ServiceAction;
+  /** Mensagem personalizada opcional para o WhatsApp desta leitura. */
+  whatsappMessage?: string;
 }
 
 /**
@@ -89,7 +71,6 @@ export const TAROT_SERVICES: readonly TarotService[] = [
     priceLabel: "Sob consulta",
     featured: true,
     ctaLabel: "Conversar no WhatsApp",
-    action: { type: "whatsapp" },
   },
   {
     id: "templo-de-afrodite",
@@ -102,7 +83,6 @@ export const TAROT_SERVICES: readonly TarotService[] = [
     priceLabel: "Sob consulta",
     featured: true,
     ctaLabel: "Conversar no WhatsApp",
-    action: { type: "whatsapp" },
   },
   {
     id: "templo-do-diabo",
@@ -114,7 +94,6 @@ export const TAROT_SERVICES: readonly TarotService[] = [
     format: "Áudio + fotos da tiragem no WhatsApp",
     priceLabel: "Sob consulta",
     ctaLabel: "Conversar no WhatsApp",
-    action: { type: "whatsapp" },
   },
   {
     id: "taca-do-amor",
@@ -126,7 +105,6 @@ export const TAROT_SERVICES: readonly TarotService[] = [
     format: "Áudio + fotos da tiragem no WhatsApp",
     priceLabel: "Sob consulta",
     ctaLabel: "Conversar no WhatsApp",
-    action: { type: "whatsapp" },
   },
   {
     id: "conhecendo-o-outro",
@@ -138,7 +116,6 @@ export const TAROT_SERVICES: readonly TarotService[] = [
     format: "Áudio + fotos da tiragem no WhatsApp",
     priceLabel: "Sob consulta",
     ctaLabel: "Conversar no WhatsApp",
-    action: { type: "whatsapp" },
   },
   {
     id: "ficar-ou-partir",
@@ -150,7 +127,6 @@ export const TAROT_SERVICES: readonly TarotService[] = [
     format: "Áudio + fotos da tiragem no WhatsApp",
     priceLabel: "Sob consulta",
     ctaLabel: "Conversar no WhatsApp",
-    action: { type: "whatsapp" },
   },
   {
     id: "reconciliacao",
@@ -162,7 +138,6 @@ export const TAROT_SERVICES: readonly TarotService[] = [
     format: "Áudio + fotos da tiragem no WhatsApp",
     priceLabel: "Sob consulta",
     ctaLabel: "Conversar no WhatsApp",
-    action: { type: "whatsapp" },
   },
   {
     id: "tiragem-do-ex",
@@ -174,7 +149,6 @@ export const TAROT_SERVICES: readonly TarotService[] = [
     format: "Áudio + fotos da tiragem no WhatsApp",
     priceLabel: "Sob consulta",
     ctaLabel: "Conversar no WhatsApp",
-    action: { type: "whatsapp" },
   },
   {
     id: "leitura-afetiva-baralho-cigano",
@@ -186,7 +160,6 @@ export const TAROT_SERVICES: readonly TarotService[] = [
     format: "Áudio + fotos da tiragem no WhatsApp",
     priceLabel: "Sob consulta",
     ctaLabel: "Conversar no WhatsApp",
-    action: { type: "whatsapp" },
   },
 
   // II. Trabalho, Carreira & Prosperidade
@@ -201,7 +174,6 @@ export const TAROT_SERVICES: readonly TarotService[] = [
     priceLabel: "Sob consulta",
     featured: true,
     ctaLabel: "Conversar no WhatsApp",
-    action: { type: "whatsapp" },
   },
   {
     id: "area-profissional",
@@ -213,7 +185,6 @@ export const TAROT_SERVICES: readonly TarotService[] = [
     format: "Áudio + fotos da tiragem no WhatsApp",
     priceLabel: "Sob consulta",
     ctaLabel: "Conversar no WhatsApp",
-    action: { type: "whatsapp" },
   },
   {
     id: "leitura-carreira-tarot",
@@ -225,7 +196,6 @@ export const TAROT_SERVICES: readonly TarotService[] = [
     format: "Resposta em áudio no WhatsApp",
     priceLabel: "Sob consulta",
     ctaLabel: "Conversar no WhatsApp",
-    action: { type: "whatsapp" },
   },
   {
     id: "leitura-financeira-tarot",
@@ -237,7 +207,6 @@ export const TAROT_SERVICES: readonly TarotService[] = [
     format: "Resposta em áudio no WhatsApp",
     priceLabel: "Sob consulta",
     ctaLabel: "Conversar no WhatsApp",
-    action: { type: "whatsapp" },
   },
 
   // III. Ciclos & Visão Geral
@@ -252,7 +221,6 @@ export const TAROT_SERVICES: readonly TarotService[] = [
     priceLabel: "Sob consulta",
     featured: true,
     ctaLabel: "Conversar no WhatsApp",
-    action: { type: "whatsapp" },
   },
   {
     id: "energia-mensal-tarot",
@@ -264,7 +232,6 @@ export const TAROT_SERVICES: readonly TarotService[] = [
     format: "Áudio + fotos da tiragem no WhatsApp",
     priceLabel: "Sob consulta",
     ctaLabel: "Conversar no WhatsApp",
-    action: { type: "whatsapp" },
   },
   {
     id: "leitura-geral-tarot",
@@ -276,7 +243,6 @@ export const TAROT_SERVICES: readonly TarotService[] = [
     format: "Resposta em áudio no WhatsApp",
     priceLabel: "Sob consulta",
     ctaLabel: "Conversar no WhatsApp",
-    action: { type: "whatsapp" },
   },
   {
     id: "leitura-geral-baralho-cigano",
@@ -288,7 +254,6 @@ export const TAROT_SERVICES: readonly TarotService[] = [
     format: "Áudio + fotos da tiragem no WhatsApp",
     priceLabel: "Sob consulta",
     ctaLabel: "Conversar no WhatsApp",
-    action: { type: "whatsapp" },
   },
 
   // IV. Decisões & Perguntas Diretas
@@ -302,7 +267,6 @@ export const TAROT_SERVICES: readonly TarotService[] = [
     format: "Áudio + fotos da tiragem no WhatsApp",
     priceLabel: "Sob consulta",
     ctaLabel: "Conversar no WhatsApp",
-    action: { type: "whatsapp" },
   },
   {
     id: "pergunta-objetiva-baralho-cigano",
@@ -314,6 +278,5 @@ export const TAROT_SERVICES: readonly TarotService[] = [
     format: "Resposta em áudio no WhatsApp",
     priceLabel: "Sob consulta",
     ctaLabel: "Conversar no WhatsApp",
-    action: { type: "whatsapp" },
   },
 ];

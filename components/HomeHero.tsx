@@ -90,7 +90,7 @@ export function HomeHero() {
         {/* Caminhos principais */}
         <div className="mt-9 flex flex-col items-center gap-4 sm:flex-row sm:gap-6">
           <Link
-            href="/arcano-anual"
+            href="/arcanos"
             className="inline-flex items-center justify-center gap-2 rounded-full bg-brand-primary px-8 py-3.5 text-xs font-semibold tracking-[0.14em] text-surface-card uppercase transition-colors hover:bg-brand-primary/90 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-primary"
           >
             <span aria-hidden="true">✦</span>

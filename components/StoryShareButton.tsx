@@ -3,7 +3,6 @@
 import { useState } from "react";
 import type { Arcano } from "@/data/arcanos";
 import type { ArcanoMode } from "@/lib/arcano";
-import { automationHooks } from "@/lib/automation-hooks";
 import { shareOrDownloadStoryCard } from "@/lib/story-card";
 
 interface StoryShareButtonProps {
@@ -38,13 +37,6 @@ export function StoryShareButton({
         visitorName,
         partnerName,
         summaryOverride,
-      });
-
-      automationHooks.onStoryShared({
-        arcano,
-        year: year ?? new Date().getFullYear(),
-        visitorName,
-        method,
       });
 
       setStatus("done");

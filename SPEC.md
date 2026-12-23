@@ -14,8 +14,7 @@ Criar uma plataforma web **100% gratuita**, leve e temática focada no produto f
 - Calculadora automática do **Arcano Anual** (com opção discreta de trocar o ano além do ano padrão da campanha).
 - Exibição do resultado com a **imagem clássica da carta (Rider-Waite-Smith, 1909)** e a **descrição estruturada** (espaço pronto para os textos da taróloga).
 - **Gerador de card visual para Stories (9:16)** pronto para baixar/compartilhar, levando a marca/`@` da taróloga.
-- **Vitrine de serviços** como seção secundária, com CTA direto para o **WhatsApp** já levando mensagem pré-preenchida (serviço + Arcano Anual calculado).
-- **Pontos de extensão no código** (interfaces/hooks isolados) para conectar futuras automações de serviços sem refatorar a interface.
+- **Vitrine de serviços** com CTA direto para o **WhatsApp** com mensagem pré-preenchida.
 - Design responsivo (mobile-first).
 
 **Fora da v1 (Futuro):**
@@ -161,8 +160,7 @@ data/
 lib/
   arcano.ts              # Validação de data + cálculo do Arcano Anual (função pura)
   story-card.ts          # Geração do PNG 1080x1920 via Canvas + Web Share/download
-  service-actions.ts     # Dispatcher extensível de CTAs dos serviços
-  automation-hooks.ts    # Hooks de eventos (no-op na v1, prontos para automações)
+  service-actions.ts     # Geração de links e mensagens de WhatsApp para as leituras
 components/
   Header.tsx
   ArcanoCalculator.tsx
@@ -179,10 +177,8 @@ public/
 - **`Arcano` (`data/arcanos.ts`):** `id` (`1..22`), `roman`, `name`, `imagePath`, `keywords: string[]`, `storySummary: string`, `description: string`, `advice: string`.
 - **`TarotService` (`data/services.ts`):** `id`, `title`, `description`, `format?`, `priceLabel?`, `featured?`, `action: ServiceAction`.
 
-### 5.4 Pontos de Extensão ("Lacunas" para Automações Futuras)
-1. **Ações de serviço desacopladas (`lib/service-actions.ts`):** na v1 usa `{ type: "whatsapp", messageTemplate? }`, mas o contrato já prevê tipos futuros (`"external_booking"`, `"checkout"`, `"webhook_form"`) resolvidos por um único dispatcher sem refatorar a UI.
-2. **Hooks de ciclo de vida (`lib/automation-hooks.ts`):** funções no-op na v1 (`onArcanoCalculated`, `onStoryShared`, `onServiceSelected`), prontas para plugar analytics ou webhooks (n8n, Make, Zapier, CRM).
-3. **Renovação anual em 1 linha:** alterar `campaignYear` em `config/site.ts`.
+### 5.4 Renovação Anual
+- Virar a campanha para o próximo ano exige apenas alterar `campaignYear` em `config/site.ts`.
 
 ---
 
