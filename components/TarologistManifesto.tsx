@@ -97,7 +97,7 @@ export function TarologistManifesto() {
         <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2 md:gap-8">
           {/* Carta-portal I: Arcano Anual */}
           <Link
-            href="/arcano-anual"
+            href="/arcanos"
             className="group relative flex flex-col justify-between rounded-3xl border border-brand-primary/45 bg-surface-card p-8 transition-colors hover:border-brand-primary sm:p-9"
           >
             {/* Moldura interna dupla com detalhes nos 4 cantos */}
