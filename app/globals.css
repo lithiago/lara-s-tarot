@@ -1,26 +1,122 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Identidade oficial da taróloga */
+  --brand-primary: #632877;
+  --brand-muted: #9b78a9;
+  --brand-soft: #dacde2;
+
+  /* Superfícies tonais acolhedoras (não branco estéril de SaaS) */
+  --surface-page: #f3edf7;
+  --surface-veil: #ebe1f2;
+  --surface-card: #faf7fc;
+  --ink-primary: #2a1433;
+  --ink-secondary: #5a4266;
+
+  /* Ponte visual com o baralho clássico Rider-Waite-Smith (1909) */
+  --rws-mat: #f6f0e4;
+  --rws-border: #c8b48a;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-brand-primary: var(--brand-primary);
+  --color-brand-muted: var(--brand-muted);
+  --color-brand-soft: var(--brand-soft);
+  --color-surface-page: var(--surface-page);
+  --color-surface-veil: var(--surface-veil);
+  --color-surface-card: var(--surface-card);
+  --color-ink-primary: var(--ink-primary);
+  --color-ink-secondary: var(--ink-secondary);
+  --color-rws-mat: var(--rws-mat);
+  --color-rws-border: var(--rws-border);
+
+  --font-sans: var(--font-jakarta), "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-display: var(--font-cormorant), "Cormorant Garamond", Georgia, serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+/* Textura celestial muito sutil de fundo (pontos estelares delicados, sem blur pesado) */
+.bg-celestial-field {
+  background-color: var(--surface-page);
+  background-image:
+    radial-gradient(rgba(99, 40, 119, 0.08) 1px, transparent 1px),
+    linear-gradient(180deg, #f6f1fa 0%, #efe6f5 48%, #e4d7ed 100%);
+  background-size: 36px 36px, 100% 100%;
+}
+
+@keyframes card-reveal {
+  0% {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@keyframes gentle-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-7px);
+  }
+}
+
+@keyframes slow-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-card-reveal {
+  animation: card-reveal 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-float-slow {
+  animation: gentle-float 7s ease-in-out infinite;
+}
+
+.animate-float-delayed {
+  animation: gentle-float 8.5s ease-in-out 1.4s infinite;
+}
+
+.animate-slow-spin {
+  animation: slow-spin 14s linear infinite;
+}
+
+/* Scrollbar discreta na paleta da taróloga */
+.scrollbar-tarot {
+  scrollbar-width: thin;
+  scrollbar-color: var(--brand-muted) transparent;
+}
+
+.scrollbar-tarot::-webkit-scrollbar {
+  width: 6px;
+}
+
+.scrollbar-tarot::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.scrollbar-tarot::-webkit-scrollbar-thumb {
+  background-color: rgba(155, 120, 169, 0.55);
+  border-radius: 9999px;
+}
+
+.scrollbar-tarot::-webkit-scrollbar-thumb:hover {
+  background-color: var(--brand-primary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-card-reveal,
+  .animate-float-slow,
+  .animate-float-delayed,
+  .animate-slow-spin {
+    animation: none;
+  }
 }
