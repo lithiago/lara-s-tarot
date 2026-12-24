@@ -147,7 +147,7 @@ export function TarotExperience() {
   const copy = MODE_COPY[mode];
 
   return (
-    <main id="topo" className="bg-celestial-field flex-1">
+    <div id="topo">
       <section className="mx-auto max-w-5xl px-6 pt-12 pb-16 sm:px-8 sm:pt-16">
         <div className="flex flex-col items-center text-center">
           <Image
@@ -225,6 +225,6 @@ export function TarotExperience() {
           />
         ) : null}
       </section>
-    </main>
+    </div>
   );
 }

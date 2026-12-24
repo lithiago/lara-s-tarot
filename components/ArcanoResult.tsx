@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import type { Arcano } from "@/data/arcanos";
 import type { ArcanoMode } from "@/lib/arcano";
+import { getArcanoPath } from "@/lib/seo";
 import { RwsCardFrame } from "@/components/RwsCardFrame";
 import { StoryShareButton } from "@/components/StoryShareButton";
 
@@ -148,6 +149,13 @@ export function ArcanoResult({
               partnerName={partnerName}
               summaryOverride={storySummary}
             />
+
+            <Link
+              href={getArcanoPath(arcano)}
+              className="text-sm font-medium text-brand-primary underline decoration-brand-muted/70 underline-offset-4 transition-colors hover:decoration-brand-primary"
+            >
+              Ver guia completo de {arcano.name} →
+            </Link>
 
             <Link
               href="/leituras"

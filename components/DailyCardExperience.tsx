@@ -12,6 +12,7 @@ import {
   saveTodayDailyCard,
   type StoredDailyCard,
 } from "@/lib/daily-card";
+import { getArcanoPath } from "@/lib/seo";
 import { RwsCardFrame } from "@/components/RwsCardFrame";
 import { StoryShareButton } from "@/components/StoryShareButton";
 
@@ -245,6 +246,13 @@ export function DailyCardExperience() {
                     dateLabel={todayLabel}
                     summaryOverride={revealedDaily.dailyMessage}
                   />
+
+                  <Link
+                    href={getArcanoPath(revealedArcano)}
+                    className="text-xs font-semibold tracking-[0.14em] text-brand-primary uppercase underline decoration-brand-muted/70 underline-offset-4 transition-colors hover:decoration-brand-primary"
+                  >
+                    Significado completo de {revealedArcano.name} →
+                  </Link>
 
                   <Link
                     href="/leituras"

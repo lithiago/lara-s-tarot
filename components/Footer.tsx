@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 import { siteConfig } from "@/config/site";
 
 export function Footer() {
@@ -19,6 +20,42 @@ export function Footer() {
         <p className="font-display text-2xl font-medium text-brand-primary">
           {siteConfig.brandName}
         </p>
+
+        <nav
+          aria-label="Links do rodapé"
+          className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-[11px] tracking-[0.14em] uppercase"
+        >
+          <Link
+            href="/"
+            className="text-ink-secondary transition-colors hover:text-brand-primary"
+          >
+            Início
+          </Link>
+          <Link
+            href="/carta-diaria"
+            className="text-ink-secondary transition-colors hover:text-brand-primary"
+          >
+            Carta Diária
+          </Link>
+          <Link
+            href="/arcanos"
+            className="text-ink-secondary transition-colors hover:text-brand-primary"
+          >
+            Arcanos
+          </Link>
+          <Link
+            href="/arcanos#guia-arcanos"
+            className="text-ink-secondary transition-colors hover:text-brand-primary"
+          >
+            Guia dos 22 Arcanos
+          </Link>
+          <Link
+            href="/leituras"
+            className="text-ink-secondary transition-colors hover:text-brand-primary"
+          >
+            Leituras
+          </Link>
+        </nav>
 
         <div className="flex items-center gap-5 text-xs tracking-[0.12em] uppercase">
           <a
