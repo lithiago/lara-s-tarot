@@ -34,20 +34,10 @@ function buildAndroidChromeIntentUrl(currentUrl: string): string {
   return `intent://${cleanWithoutProtocol}#Intent;scheme=${scheme};package=com.android.chrome;action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;S.browser_fallback_url=${fallback};end`;
 }
 
-function buildIosSafariUrl(currentUrl: string): string {
-  const cleanWithoutProtocol = currentUrl.replace(/^https?:\/\//, "");
-  const scheme = currentUrl.startsWith("http://")
-    ? "x-safari-http"
-    : "x-safari-https";
-  return `${scheme}://${cleanWithoutProtocol}`;
-}
-
 /**
  * Detecta acesso via navegador interno do Instagram ou Facebook:
  * - Android: dispara automaticamente intent:// para o Chrome
- * - iOS: dispara automaticamente x-safari-https:// para o Safari
- * - Em paralelo, mantém o overlay com blur e instruções claras para abrir
- *   no navegador externo caso o aplicativo bloqueie o redirecionamento.
+ * - iOS: exibe o overlay com blur e instruções claras para abrir no navegador externo
  */
 export function InAppBrowserRedirect() {
   const isMetaInApp = useSyncExternalStore(
@@ -69,19 +59,17 @@ export function InAppBrowserRedirect() {
   const [copied, setCopied] = useState(false);
   const hasAttemptedRef = useRef(false);
 
-  const redirectHref =
+  const androidChromeHref =
     currentHref && platform === "android"
       ? buildAndroidChromeIntentUrl(currentHref)
-      : currentHref && platform === "ios"
-        ? buildIosSafariUrl(currentHref)
-        : "";
+      : "";
 
-  // Dispara o redirecionamento automático ao detectar in-app browser
+  // Dispara o redirecionamento automático no Android ao detectar in-app browser
   useEffect(() => {
-    if (!isMetaInApp || !redirectHref || hasAttemptedRef.current) return;
+    if (!isMetaInApp || !androidChromeHref || hasAttemptedRef.current) return;
     hasAttemptedRef.current = true;
-    window.location.href = redirectHref;
-  }, [isMetaInApp, redirectHref]);
+    window.location.href = androidChromeHref;
+  }, [isMetaInApp, androidChromeHref]);
 
   // Trava o scroll da página por trás do blur enquanto estiver no in-app browser
   useEffect(() => {
@@ -205,19 +193,23 @@ export function InAppBrowserRedirect() {
           </ol>
 
           <div className="mt-5 flex w-full flex-col gap-2.5">
-            {redirectHref ? (
+            {androidChromeHref ? (
               <a
-                href={redirectHref}
+                href={androidChromeHref}
                 className="w-full rounded-full bg-brand-primary px-5 py-3 text-xs font-semibold tracking-[0.14em] text-surface-card uppercase transition-colors hover:bg-brand-primary/90"
               >
-                Abrir no {targetBrowser}
+                Abrir no Chrome
               </a>
             ) : null}
 
             <button
               type="button"
               onClick={handleCopyLink}
-              className="w-full cursor-pointer rounded-full border border-brand-primary/50 bg-surface-page px-5 py-2.5 text-xs font-semibold tracking-[0.14em] text-brand-primary uppercase transition-colors hover:bg-brand-soft/45"
+              className={`w-full cursor-pointer rounded-full px-5 py-3 text-xs font-semibold tracking-[0.14em] uppercase transition-colors ${
+                androidChromeHref
+                  ? "border border-brand-primary/50 bg-surface-page text-brand-primary hover:bg-brand-soft/45"
+                  : "bg-brand-primary text-surface-card hover:bg-brand-primary/90"
+              }`}
             >
               {copied ? "Link copiado ✓" : "Copiar link do site"}
             </button>
