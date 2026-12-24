@@ -22,8 +22,7 @@ function getIsAndroid(): boolean {
 /**
  * Listener global que detecta automaticamente se o visitante abriu o site
  * dentro de um in-app browser (Instagram, Facebook, TikTok, etc.).
- * Quando detectado, aplica blur sobre o site e exibe instruções claras
- * para abrir no navegador externo (Chrome / Safari).
+ * Quando detectado, aplica blur sobre o site e orienta a abrir no navegador externo.
  */
 export function InAppBrowserGuard() {
   const isInApp = useSyncExternalStore(
@@ -50,21 +49,34 @@ export function InAppBrowserGuard() {
 
   if (!isInApp) return null;
 
-  function handleOpenInAndroidBrowser() {
+  function handleOpenInAndroidChrome() {
     if (typeof window === "undefined") return;
-    const urlWithoutProtocol = window.location.href.replace(/^https?:\/\//, "");
+    const cleanUrl = window.location.href;
+    const urlWithoutProtocol = cleanUrl.replace(/^https?:\/\//, "");
     const scheme = window.location.protocol === "http:" ? "http" : "https";
-    window.location.href = `intent://${urlWithoutProtocol}#Intent;scheme=${scheme};end`;
+    const fallback = encodeURIComponent(cleanUrl);
+    window.location.href = `intent://${urlWithoutProtocol}#Intent;scheme=${scheme};package=com.android.chrome;action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;S.browser_fallback_url=${fallback};end`;
   }
 
   async function handleCopyLink() {
     if (typeof window === "undefined") return;
+    const url = window.location.href;
     try {
-      await navigator.clipboard.writeText(window.location.href);
+      await navigator.clipboard.writeText(url);
       setCopied(true);
       window.setTimeout(() => setCopied(false), 2500);
     } catch {
-      // Fallback silencioso se clipboard não estiver disponível na WebView
+      // Fallback para WebViews que restringem navigator.clipboard
+      const textarea = document.createElement("textarea");
+      textarea.value = url;
+      textarea.style.position = "fixed";
+      textarea.style.opacity = "0";
+      document.body.appendChild(textarea);
+      textarea.select();
+      document.execCommand("copy");
+      document.body.removeChild(textarea);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2500);
     }
   }
 
@@ -104,45 +116,75 @@ export function InAppBrowserGuard() {
 
           <p className="mt-3 text-sm leading-relaxed text-ink-secondary">
             Para salvar e compartilhar suas cartas sem bloqueios, abra este site
-            fora do aplicativo:
+            no {isAndroid ? "Chrome" : "Safari ou Chrome"}:
           </p>
 
           <ol className="mt-5 w-full space-y-2.5 rounded-2xl border border-brand-soft bg-surface-page p-4 text-left text-xs leading-relaxed text-ink-primary">
-            <li className="flex gap-2.5">
-              <span className="font-display text-sm font-bold text-brand-primary">
-                1.
-              </span>
-              <span>
-                Toque nos três pontinhos (<strong>⋯</strong> ou{" "}
-                <strong>⋮</strong>) no canto superior direito da tela.
-              </span>
-            </li>
-            <li className="flex gap-2.5">
-              <span className="font-display text-sm font-bold text-brand-primary">
-                2.
-              </span>
-              <span>
-                Selecione <strong>Abrir no navegador</strong> (Safari ou
-                Chrome).
-              </span>
-            </li>
+            {isAndroid ? (
+              <>
+                <li className="flex gap-2.5">
+                  <span className="font-display text-sm font-bold text-brand-primary">
+                    1.
+                  </span>
+                  <span>
+                    Toque no botão <strong>Abrir no Chrome</strong> abaixo (ou
+                    nos três pontinhos <strong>⋮</strong> no topo →{" "}
+                    <strong>Abrir no navegador externo</strong>).
+                  </span>
+                </li>
+                <li className="flex gap-2.5">
+                  <span className="font-display text-sm font-bold text-brand-primary">
+                    2.
+                  </span>
+                  <span>
+                    Se voltar para o Instagram, toque em{" "}
+                    <strong>Copiar link</strong> e cole diretamente no Chrome.
+                  </span>
+                </li>
+              </>
+            ) : (
+              <>
+                <li className="flex gap-2.5">
+                  <span className="font-display text-sm font-bold text-brand-primary">
+                    1.
+                  </span>
+                  <span>
+                    Toque nos três pontinhos (<strong>⋯</strong>) no canto
+                    superior direito da tela.
+                  </span>
+                </li>
+                <li className="flex gap-2.5">
+                  <span className="font-display text-sm font-bold text-brand-primary">
+                    2.
+                  </span>
+                  <span>
+                    Selecione <strong>Abrir no navegador</strong> (ou copie o
+                    link abaixo e cole no Safari).
+                  </span>
+                </li>
+              </>
+            )}
           </ol>
 
           <div className="mt-5 flex w-full flex-col gap-2.5">
             {isAndroid ? (
               <button
                 type="button"
-                onClick={handleOpenInAndroidBrowser}
+                onClick={handleOpenInAndroidChrome}
                 className="w-full cursor-pointer rounded-full bg-brand-primary px-5 py-3 text-xs font-semibold tracking-[0.14em] text-surface-card uppercase transition-colors hover:bg-brand-primary/90"
               >
-                Abrir no navegador
+                Abrir no Chrome
               </button>
             ) : null}
 
             <button
               type="button"
               onClick={handleCopyLink}
-              className="w-full cursor-pointer rounded-full border border-brand-primary/50 bg-surface-page px-5 py-2.5 text-xs font-semibold tracking-[0.14em] text-brand-primary uppercase transition-colors hover:bg-brand-soft/45"
+              className={`w-full cursor-pointer rounded-full px-5 py-3 text-xs font-semibold tracking-[0.14em] uppercase transition-colors ${
+                isAndroid
+                  ? "border border-brand-primary/50 bg-surface-page text-brand-primary hover:bg-brand-soft/45"
+                  : "bg-brand-primary text-surface-card hover:bg-brand-primary/90"
+              }`}
             >
               {copied ? "Link copiado ✓" : "Copiar link do site"}
             </button>
