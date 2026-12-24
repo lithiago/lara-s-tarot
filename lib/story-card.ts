@@ -19,8 +19,7 @@ function loadImage(src: string): Promise<HTMLImageElement> {
     const img = new Image();
     img.crossOrigin = "anonymous";
     img.onload = () => resolve(img);
-    img.onerror = () =>
-      reject(new Error(`Não foi possível carregar a imagem: ${src}`));
+    img.onerror = () => reject(new Error(`Não foi possível carregar a imagem: ${src}`));
     img.src = src;
   });
 }
@@ -114,6 +113,20 @@ export async function generateStoryCardBlob({
   ctx.fillStyle = bgGradient;
   ctx.fillRect(0, 0, width, height);
 
+  // Halo sutil atrás da carta
+  const radialGlow = ctx.createRadialGradient(
+    width / 2,
+    850,
+    80,
+    width / 2,
+    850,
+    560
+  );
+  radialGlow.addColorStop(0, "rgba(155, 120, 169, 0.22)");
+  radialGlow.addColorStop(1, "rgba(155, 120, 169, 0)");
+  ctx.fillStyle = radialGlow;
+  ctx.fillRect(0, 0, width, height);
+
   // Moldura externa editorial delicada
   ctx.strokeStyle = "rgba(155, 120, 169, 0.45)";
   ctx.lineWidth = 2;
@@ -176,14 +189,7 @@ export async function generateStoryCardBlob({
   // Filete interno sutil
   ctx.strokeStyle = "rgba(200, 180, 138, 0.55)";
   ctx.lineWidth = 1.5;
-  drawRoundedRect(
-    ctx,
-    frameX + 14,
-    frameY + 14,
-    frameWidth - 28,
-    frameHeight - 28,
-    18
-  );
+  drawRoundedRect(ctx, frameX + 14, frameY + 14, frameWidth - 28, frameHeight - 28, 18);
   ctx.stroke();
 
   // Imagem original da carta preservada sem distorção (contain)
@@ -281,7 +287,6 @@ export async function shareOrDownloadStoryCard(
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
     .replace(/[^a-z0-9]+/g, "-");
-
   const mode = options.mode ?? "anual";
   const year = options.year ?? siteConfig.campaignYear;
   const modeSlug =
@@ -310,18 +315,12 @@ export async function shareOrDownloadStoryCard(
     typeof navigator.canShare === "function" &&
     navigator.canShare({ files: [file] })
   ) {
-    try {
-      await navigator.share({
-        title: shareTitle,
-        text: `${shareTitle} (${siteConfig.instagramHandle})`,
-        files: [file],
-      });
-      return "share";
-    } catch (error) {
-      if (error instanceof DOMException && error.name === "AbortError") {
-        throw error;
-      }
-    }
+    await navigator.share({
+      title: shareTitle,
+      text: `${shareTitle} (${siteConfig.instagramHandle})`,
+      files: [file],
+    });
+    return "share";
   }
 
   const url = URL.createObjectURL(blob);
@@ -331,6 +330,6 @@ export async function shareOrDownloadStoryCard(
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);
-  setTimeout(() => URL.revokeObjectURL(url), 10_000);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
   return "download";
 }
