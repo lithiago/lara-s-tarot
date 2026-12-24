@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useSyncExternalStore } from "react";
+import { useEffect, useRef, useSyncExternalStore } from "react";
 
 const IN_APP_BROWSER_REGEX = /Instagram|FBAN|FBAV|FB_IAB|Messenger/i;
 const ANDROID_REGEX = /Android/i;
@@ -20,6 +20,11 @@ function getPlatform(): "android" | "ios" | "other" {
   return "other";
 }
 
+function getCurrentHref(): string {
+  if (typeof window === "undefined") return "";
+  return window.location.href;
+}
+
 function buildAndroidChromeIntentUrl(currentUrl: string): string {
   const cleanWithoutProtocol = currentUrl.replace(/^https?:\/\//, "");
   const scheme = currentUrl.startsWith("http://") ? "http" : "https";
@@ -27,20 +32,19 @@ function buildAndroidChromeIntentUrl(currentUrl: string): string {
   return `intent://${cleanWithoutProtocol}#Intent;scheme=${scheme};package=com.android.chrome;action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;S.browser_fallback_url=${fallback};end`;
 }
 
-function buildIosWebSearchUrl(currentUrl: string): string {
-  try {
-    const { host } = new URL(currentUrl);
-    return `x-web-search://?${encodeURIComponent(host)}`;
-  } catch {
-    return `x-web-search://?${encodeURIComponent(currentUrl)}`;
-  }
+function buildIosSafariUrl(currentUrl: string): string {
+  const cleanWithoutProtocol = currentUrl.replace(/^https?:\/\//, "");
+  const scheme = currentUrl.startsWith("http://")
+    ? "x-safari-http"
+    : "x-safari-https";
+  return `${scheme}://${cleanWithoutProtocol}`;
 }
 
 /**
- * Experimento de redirecionamento automático quando o usuário acessa
- * pelo navegador interno do Instagram ou Facebook:
+ * Redireciona automaticamente quando o usuário acessa pelo navegador interno
+ * do Instagram ou Facebook:
  * - Android: redireciona para o Chrome via intent://
- * - iOS: abre o Safari via x-web-search://?<host>
+ * - iOS: redireciona para o Safari via x-safari-https://
  */
 export function InAppBrowserRedirect() {
   const isMetaInApp = useSyncExternalStore(
@@ -53,30 +57,26 @@ export function InAppBrowserRedirect() {
     getPlatform,
     () => "other" as const
   );
+  const currentHref = useSyncExternalStore(
+    subscribeNoop,
+    getCurrentHref,
+    () => ""
+  );
 
   const hasAttemptedRef = useRef(false);
 
-  const triggerRedirect = useCallback(() => {
-    if (typeof window === "undefined") return;
-    const currentUrl = window.location.href;
-
-    if (platform === "android") {
-      window.location.href = buildAndroidChromeIntentUrl(currentUrl);
-      return;
-    }
-
-    if (platform === "ios") {
-      window.location.href = buildIosWebSearchUrl(currentUrl);
-    }
-  }, [platform]);
+  const redirectHref =
+    currentHref && platform === "android"
+      ? buildAndroidChromeIntentUrl(currentHref)
+      : currentHref && platform === "ios"
+        ? buildIosSafariUrl(currentHref)
+        : "";
 
   useEffect(() => {
-    if (!isMetaInApp || hasAttemptedRef.current) return;
-    if (platform !== "android" && platform !== "ios") return;
-
+    if (!isMetaInApp || !redirectHref || hasAttemptedRef.current) return;
     hasAttemptedRef.current = true;
-    triggerRedirect();
-  }, [isMetaInApp, platform, triggerRedirect]);
+    window.location.href = redirectHref;
+  }, [isMetaInApp, redirectHref]);
 
   if (!isMetaInApp) return null;
 
@@ -95,13 +95,14 @@ export function InAppBrowserRedirect() {
           para salvar e compartilhar suas cartas.
         </p>
 
-        <button
-          type="button"
-          onClick={triggerRedirect}
-          className="shrink-0 cursor-pointer rounded-full bg-brand-primary px-4 py-2 text-[11px] font-semibold tracking-[0.12em] text-surface-card uppercase transition-colors hover:bg-brand-primary/90"
-        >
-          Abrir no {platform === "ios" ? "Safari" : "Chrome"}
-        </button>
+        {redirectHref ? (
+          <a
+            href={redirectHref}
+            className="shrink-0 rounded-full bg-brand-primary px-4 py-2 text-[11px] font-semibold tracking-[0.12em] text-surface-card uppercase transition-colors hover:bg-brand-primary/90"
+          >
+            Abrir no {platform === "ios" ? "Safari" : "Chrome"}
+          </a>
+        ) : null}
       </div>
     </div>
   );
