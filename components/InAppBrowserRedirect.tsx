@@ -27,19 +27,20 @@ function buildAndroidChromeIntentUrl(currentUrl: string): string {
   return `intent://${cleanWithoutProtocol}#Intent;scheme=${scheme};package=com.android.chrome;action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;S.browser_fallback_url=${fallback};end`;
 }
 
-function buildIosSafariUrl(currentUrl: string): string {
-  const cleanWithoutProtocol = currentUrl.replace(/^https?:\/\//, "");
-  const scheme = currentUrl.startsWith("http://")
-    ? "x-safari-http"
-    : "x-safari-https";
-  return `${scheme}://${cleanWithoutProtocol}`;
+function buildIosWebSearchUrl(currentUrl: string): string {
+  try {
+    const { host } = new URL(currentUrl);
+    return `x-web-search://?${encodeURIComponent(host)}`;
+  } catch {
+    return `x-web-search://?${encodeURIComponent(currentUrl)}`;
+  }
 }
 
 /**
  * Experimento de redirecionamento automático quando o usuário acessa
  * pelo navegador interno do Instagram ou Facebook:
  * - Android: redireciona para o Chrome via intent://
- * - iOS: redireciona diretamente para o Safari via x-safari-https://
+ * - iOS: abre o Safari via x-web-search://?<host>
  */
 export function InAppBrowserRedirect() {
   const isMetaInApp = useSyncExternalStore(
@@ -65,7 +66,7 @@ export function InAppBrowserRedirect() {
     }
 
     if (platform === "ios") {
-      window.location.href = buildIosSafariUrl(currentUrl);
+      window.location.href = buildIosWebSearchUrl(currentUrl);
     }
   }, [platform]);
 
